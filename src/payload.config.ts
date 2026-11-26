@@ -17,8 +17,13 @@ export default buildConfig({
     user: Users.slug,
     meta: {
       titleSuffix: '• Inlite Media Admin',
-      favicon: '/logo.png',
-      ogImage: '/logo.png',
+      icons: [
+        {
+          rel: 'icon',
+          type: 'image/png',
+          url: '/logo.png',
+        },
+      ],
     },
     components: {
       graphics: {
