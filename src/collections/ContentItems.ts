@@ -8,7 +8,7 @@ export const ContentItems: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'headline',
-    defaultColumns: ['customId', 'client', 'format', 'postingDate', 'primaryOwner', 'status', 'reviewer'],
+    defaultColumns: ['customId', 'client', 'format', 'postingDate', 'primaryOwner', 'status', 'driveAssetLink'],
   },
   access: {
     read: () => true,
@@ -89,33 +89,11 @@ export const ContentItems: CollectionConfig = {
       label: 'Primary Owner (Editor / Creator)',
     },
     {
-      name: 'reviewer',
-      type: 'relationship',
-      relationTo: 'users',
-      label: 'Reviewer / Account Manager',
-    },
-    {
       name: 'driveAssetLink',
       type: 'text',
-      label: 'Drive Asset Link / Raw Footage / Final URL',
+      label: 'Drive Asset Link / File Name',
       admin: {
         placeholder: 'https://drive.google.com/... or filename.mp4',
-      },
-    },
-    {
-      name: 'clientNotes',
-      type: 'textarea',
-      label: 'Client Feedback & Approval Notes',
-      admin: {
-        placeholder: 'Client requested changes or approval status...',
-      },
-    },
-    {
-      name: 'internalNotes',
-      type: 'textarea',
-      label: 'Internal Production Notes',
-      admin: {
-        placeholder: 'Team coordination notes, rough cut feedback, audio check...',
       },
     },
   ],

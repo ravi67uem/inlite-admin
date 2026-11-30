@@ -194,10 +194,7 @@ export interface ContentItem {
   status:
     '1_scripting' | '2_ready_for_shoot' | '3_in_edit' | '4_internal_review' | '5_client_approval' | '6_scheduled_live';
   primaryOwner?: (string | null) | User;
-  reviewer?: (string | null) | User;
   driveAssetLink?: string | null;
-  clientNotes?: string | null;
-  internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -358,10 +355,7 @@ export interface ContentItemsSelect<T extends boolean = true> {
   postingDate?: T;
   status?: T;
   primaryOwner?: T;
-  reviewer?: T;
   driveAssetLink?: T;
-  clientNotes?: T;
-  internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
 }

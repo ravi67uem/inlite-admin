@@ -9,32 +9,52 @@ export async function GET() {
     const payload = await getPayload({ config })
 
     const [itemsData, clientsData, usersData] = await Promise.all([
-      payload.find({ collection: 'content-items', limit: 100, depth: 2 }),
-      payload.find({ collection: 'clients', limit: 100 }),
-      payload.find({ collection: 'users', limit: 100 }),
+      payload.find({ collection: 'content-items', limit: 200, depth: 2, sort: '-postingDate' }),
+      payload.find({ collection: 'clients', limit: 100, sort: 'name' }),
+      payload.find({ collection: 'users', limit: 100, sort: 'name' }),
     ])
 
-    const clientOptions = clientsData.docs.map((c) => c.name)
-    const ownerOptions = usersData.docs.map((u) => u.name || u.email)
+    const clientOptions = clientsData.docs.map((c: any) => ({
+      id: c.id.toString(),
+      name: c.name,
+    }))
+
+    const ownerOptions = usersData.docs.map((u: any) => ({
+      id: u.id.toString(),
+      name: u.name || u.email,
+    }))
 
     const items = itemsData.docs.map((doc: any) => {
       let clientName = 'Unknown Client'
+      let clientId = ''
       if (doc.client) {
-        clientName = typeof doc.client === 'object' ? doc.client.name : 'Client'
+        if (typeof doc.client === 'object') {
+          clientName = doc.client.name
+          clientId = doc.client.id.toString()
+        } else {
+          clientId = doc.client.toString()
+          const matched = clientOptions.find((c: any) => c.id === clientId)
+          if (matched) clientName = matched.name
+        }
       }
 
       let ownerName = 'Unassigned'
+      let ownerId = ''
       if (doc.primaryOwner) {
-        ownerName = typeof doc.primaryOwner === 'object' ? doc.primaryOwner.name || doc.primaryOwner.email : 'Owner'
-      }
-
-      let reviewerName = '—'
-      if (doc.reviewer) {
-        reviewerName = typeof doc.reviewer === 'object' ? doc.reviewer.name || doc.reviewer.email : 'Reviewer'
+        if (typeof doc.primaryOwner === 'object') {
+          ownerName = doc.primaryOwner.name || doc.primaryOwner.email
+          ownerId = doc.primaryOwner.id.toString()
+        } else {
+          ownerId = doc.primaryOwner.toString()
+          const matched = ownerOptions.find((o: any) => o.id === ownerId)
+          if (matched) ownerName = matched.name
+        }
       }
 
       let postingDateStr = '—'
+      let rawDate = ''
       if (doc.postingDate) {
+        rawDate = doc.postingDate
         try {
           const d = new Date(doc.postingDate)
           postingDateStr = d.toLocaleDateString('en-GB', {
@@ -50,15 +70,16 @@ export async function GET() {
       return {
         id: doc.id.toString(),
         customId: doc.customId || '—',
+        clientId,
         clientName,
-        format: doc.format || 'other',
+        format: doc.format || 'reel_video',
+        rawDate,
         postingDate: postingDateStr,
         headline: doc.headline || 'Untitled',
+        ownerId,
         ownerName,
-        reviewerName,
         status: doc.status || '1_scripting',
-        driveAssetLink: doc.driveAssetLink || '',
-        clientNotes: doc.clientNotes || '',
+        driveAssetLink: doc.driveAssetLink || doc.fileName || '',
       }
     })
 
