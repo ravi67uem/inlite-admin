@@ -22,25 +22,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Item not found' }, { status: 404 })
     }
 
-    // Generate duplicate ID
-    const newCustomId = `${original.customId}-COPY`
-    const newHeadline = `${original.headline} (Copy)`
-
     const duplicated = await payload.create({
       collection: 'content-items',
       data: {
-        customId: newCustomId,
         client: typeof original.client === 'object' ? (original.client as any).id : original.client,
         format: original.format,
-        headline: newHeadline,
         postingDate: original.postingDate,
-        status: original.status || '1_scripting',
+        status: original.status || '3_in_edit',
         primaryOwner: original.primaryOwner
           ? typeof original.primaryOwner === 'object'
             ? (original.primaryOwner as any).id
             : original.primaryOwner
           : undefined,
-        driveAssetLink: original.driveAssetLink || (original as any).fileName || '',
       },
     })
 

@@ -4,7 +4,7 @@ import config from '@/payload.config'
 
 export async function POST(req: Request) {
   try {
-    const { id, customId, client, format, headline, postingDate, primaryOwner, status, driveAssetLink } =
+    const { id, client, format, postingDate, primaryOwner, status } =
       await req.json()
 
     if (!id) {
@@ -14,14 +14,11 @@ export async function POST(req: Request) {
     const payload = await getPayload({ config })
 
     const updateData: any = {}
-    if (customId !== undefined) updateData.customId = customId
     if (client !== undefined) updateData.client = client
     if (format !== undefined) updateData.format = format
-    if (headline !== undefined) updateData.headline = headline
     if (postingDate !== undefined) updateData.postingDate = postingDate
     if (primaryOwner !== undefined) updateData.primaryOwner = primaryOwner || null
     if (status !== undefined) updateData.status = status
-    if (driveAssetLink !== undefined) updateData.driveAssetLink = driveAssetLink
 
     const updated = await payload.update({
       collection: 'content-items',

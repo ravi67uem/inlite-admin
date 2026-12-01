@@ -70,7 +70,6 @@ export interface Config {
     users: User;
     clients: Client;
     'content-items': ContentItem;
-    media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -81,7 +80,6 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     clients: ClientsSelect<false> | ClientsSelect<true>;
     'content-items': ContentItemsSelect<false> | ContentItemsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -178,7 +176,6 @@ export interface Client {
  */
 export interface ContentItem {
   id: string;
-  customId: string;
   client: string | Client;
   format:
     | 'reel_video'
@@ -189,33 +186,11 @@ export interface ContentItem {
     | 'linkedin_post'
     | 'instagram_reel'
     | 'offer_card';
-  headline: string;
   postingDate?: string | null;
-  status:
-    '1_scripting' | '2_ready_for_shoot' | '3_in_edit' | '4_internal_review' | '5_client_approval' | '6_scheduled_live';
+  status: '3_in_edit' | '5_client_approval' | '6_scheduled_live';
   primaryOwner?: (string | null) | User;
-  driveAssetLink?: string | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  alt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -252,10 +227,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'content-items';
         value: string | ContentItem;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: string | Media;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -348,34 +319,13 @@ export interface ClientsSelect<T extends boolean = true> {
  * via the `definition` "content-items_select".
  */
 export interface ContentItemsSelect<T extends boolean = true> {
-  customId?: T;
   client?: T;
   format?: T;
-  headline?: T;
   postingDate?: T;
   status?: T;
   primaryOwner?: T;
-  driveAssetLink?: T;
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -7,7 +7,6 @@ import { fileURLToPath } from 'url'
 import { Users } from './collections/Users'
 import { Clients } from './collections/Clients'
 import { ContentItems } from './collections/ContentItems'
-import { Media } from './collections/Media'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -31,7 +30,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Clients, ContentItems, Media],
+  collections: [Users, Clients, ContentItems],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '7f8b9e6c4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7',
   typescript: {
