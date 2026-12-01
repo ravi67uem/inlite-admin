@@ -66,6 +66,7 @@ export const PipelineDashboardWidget: React.FC = () => {
   })
   const [isSaving, setIsSaving] = useState(false)
   const [isDuplicating, setIsDuplicating] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState<string | null>(null)
 
   const showToast = (msg: string) => {
     setToastMessage(msg)
@@ -136,6 +137,37 @@ export const PipelineDashboardWidget: React.FC = () => {
       showToast('⚠️ Error duplicating row.')
     } finally {
       setIsDuplicating(null)
+    }
+  }
+
+  const handleDelete = async (item: ContentItemUI) => {
+    if (
+      !window.confirm(
+        `Delete ${formatDisplayMap[item.format] || item.format} for ${item.clientName}? This cannot be undone.`,
+      )
+    ) {
+      return
+    }
+
+    try {
+      setIsDeleting(item.id)
+      const res = await fetch('/api/pipeline/delete-item', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id }),
+      })
+
+      if (res.ok) {
+        setItems((prev) => prev.filter((currentItem) => currentItem.id !== item.id))
+        showToast('🗑️ Pipeline item deleted.')
+      } else {
+        const errorData = (await res.json().catch(() => null)) as { error?: string } | null
+        showToast(`⚠️ ${errorData?.error || 'Failed to delete pipeline item.'}`)
+      }
+    } catch (error) {
+      showToast(`⚠️ ${error instanceof Error ? error.message : 'Error deleting pipeline item.'}`)
+    } finally {
+      setIsDeleting(null)
     }
   }
 
@@ -243,10 +275,10 @@ export const PipelineDashboardWidget: React.FC = () => {
   })
 
   // Quick stats
-  const total = items.length
-  const liveCount = items.filter((i) => i.status === '6_scheduled_live').length
-  const inProgressCount = items.filter((i) => i.status === '3_in_edit').length
-  const reviewCount = items.filter((i) => i.status === '5_client_approval').length
+  const total = filteredItems.length
+  const liveCount = filteredItems.filter((i) => i.status === '6_scheduled_live').length
+  const inProgressCount = filteredItems.filter((i) => i.status === '3_in_edit').length
+  const reviewCount = filteredItems.filter((i) => i.status === '5_client_approval').length
   const readyShootCount = 0
 
   const currentMonthName = now.toLocaleString('default', { month: 'short' })
@@ -648,7 +680,7 @@ export const PipelineDashboardWidget: React.FC = () => {
                         </select>
                       </td>
 
-                      {/* Actions: Edit & Duplicate */}
+                      {/* Actions: Edit, Duplicate & Delete */}
                       <td style={{ padding: '10px', textAlign: 'center' }}>
                         <div style={{ display: 'inline-flex', gap: '6px' }}>
                           <button
@@ -683,6 +715,24 @@ export const PipelineDashboardWidget: React.FC = () => {
                             }}
                           >
                             {isDuplicating === item.id ? '⏳' : '📋 Copy'}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item)}
+                            disabled={isDeleting === item.id}
+                            title="Delete this pipeline item"
+                            aria-label={`Delete ${item.clientName} pipeline item`}
+                            style={{
+                              background: 'rgba(239, 68, 68, 0.15)',
+                              color: '#fca5a5',
+                              border: '1px solid rgba(239, 68, 68, 0.3)',
+                              padding: '4px 8px',
+                              borderRadius: '5px',
+                              fontSize: '11px',
+                              fontWeight: '700',
+                              cursor: isDeleting === item.id ? 'wait' : 'pointer',
+                            }}
+                          >
+                            {isDeleting === item.id ? '⏳' : '🗑️ Delete'}
                           </button>
                         </div>
                       </td>

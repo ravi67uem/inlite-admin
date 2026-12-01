@@ -66,6 +66,7 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
   })
   const [isSaving, setIsSaving] = useState(false)
   const [isDuplicating, setIsDuplicating] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState<string | null>(null)
 
   const showToast = (msg: string) => {
     setToastMessage(msg)
@@ -117,6 +118,37 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
       showToast('⚠️ Error duplicating row.')
     } finally {
       setIsDuplicating(null)
+    }
+  }
+
+  const handleDelete = async (item: ContentItemUI) => {
+    if (
+      !window.confirm(
+        `Delete ${formatDisplayMap[item.format] || item.format} for ${item.clientName}? This cannot be undone.`,
+      )
+    ) {
+      return
+    }
+
+    try {
+      setIsDeleting(item.id)
+      const res = await fetch('/api/pipeline/delete-item', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id }),
+      })
+
+      if (res.ok) {
+        setItems((prev) => prev.filter((currentItem) => currentItem.id !== item.id))
+        showToast('🗑️ Pipeline item deleted.')
+      } else {
+        const errorData = (await res.json().catch(() => null)) as { error?: string } | null
+        showToast(`⚠️ ${errorData?.error || 'Failed to delete pipeline item.'}`)
+      }
+    } catch (error) {
+      showToast(`⚠️ ${error instanceof Error ? error.message : 'Error deleting pipeline item.'}`)
+    } finally {
+      setIsDeleting(null)
     }
   }
 
@@ -224,10 +256,10 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
     return matchClient && matchOwner && matchStatus && matchMonth && matchSearch
   })
 
-  const total = items.length
-  const liveCount = items.filter((i) => i.status === '6_scheduled_live').length
-  const inProgressCount = items.filter((i) => i.status === '3_in_edit').length
-  const reviewCount = items.filter((i) => i.status === '5_client_approval').length
+  const total = filteredItems.length
+  const liveCount = filteredItems.filter((i) => i.status === '6_scheduled_live').length
+  const inProgressCount = filteredItems.filter((i) => i.status === '3_in_edit').length
+  const reviewCount = filteredItems.filter((i) => i.status === '5_client_approval').length
   const readyShootCount = 0
 
   const currentMonthName = now.toLocaleString('default', { month: 'short' })
@@ -414,6 +446,22 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
                           }}
                         >
                           {isDuplicating === item.id ? '⏳' : '📋 Copy'}
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item)}
+                          disabled={isDeleting === item.id}
+                          title="Delete this pipeline item"
+                          aria-label={`Delete ${item.clientName} pipeline item`}
+                          className="btn"
+                          style={{
+                            background: '#fee2e2',
+                            color: '#b91c1c',
+                            padding: '4px 8px',
+                            fontSize: '11px',
+                            cursor: isDeleting === item.id ? 'wait' : 'pointer',
+                          }}
+                        >
+                          {isDeleting === item.id ? '⏳' : '🗑️ Delete'}
                         </button>
                       </div>
                     </td>
