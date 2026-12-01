@@ -184,10 +184,11 @@ export const PipelineDashboardWidget: React.FC = () => {
         setEditingItem(null)
         await fetchData()
       } else {
-        showToast('⚠️ Failed to save changes.')
+        const errorData = (await res.json().catch(() => null)) as { error?: string } | null
+        showToast(`⚠️ ${errorData?.error || `Save failed (${res.status})`}`)
       }
-    } catch {
-      showToast('⚠️ Error saving item.')
+    } catch (error) {
+      showToast(`⚠️ ${error instanceof Error ? error.message : 'Error saving item.'}`)
     } finally {
       setIsSaving(false)
     }
