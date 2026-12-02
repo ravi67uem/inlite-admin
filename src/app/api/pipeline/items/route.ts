@@ -9,7 +9,7 @@ export async function GET() {
     const payload = await getPayload({ config })
 
     const [itemsData, clientsData, usersData] = await Promise.all([
-      payload.find({ collection: 'content-items', limit: 200, depth: 2, sort: 'postingDate' }),
+      payload.find({ collection: 'content-items', limit: 200, depth: 1, sort: 'postingDate' }),
       payload.find({ collection: 'clients', limit: 100, sort: 'name' }),
       payload.find({ collection: 'users', limit: 100, sort: 'name' }),
     ])
