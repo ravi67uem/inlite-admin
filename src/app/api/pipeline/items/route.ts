@@ -25,17 +25,28 @@ export async function GET() {
     }))
 
     const items = itemsData.docs.map((doc: any) => {
-      let clientName = 'Unknown Client'
+      let clientName = ''
       let clientId = ''
       if (doc.client) {
         if (typeof doc.client === 'object') {
-          clientName = doc.client.name
-          clientId = doc.client.id.toString()
+          if (doc.client.id != null) {
+            clientId = doc.client.id.toString()
+          }
+          if (typeof doc.client.name === 'string' && doc.client.name.trim()) {
+            clientName = doc.client.name
+          } else {
+            const matched = clientOptions.find((c: any) => c.id === clientId)
+            if (matched) clientName = matched.name
+          }
         } else {
           clientId = doc.client.toString()
           const matched = clientOptions.find((c: any) => c.id === clientId)
           if (matched) clientName = matched.name
         }
+      }
+
+      if (!clientId || !clientName.trim()) {
+        return null
       }
 
       let ownerName = 'Unassigned'
@@ -81,7 +92,7 @@ export async function GET() {
         status: doc.status || '3_in_edit',
         driveAssetLink: doc.driveAssetLink || doc.fileName || '',
       }
-    })
+    }).filter((item: any) => item !== null)
 
     return NextResponse.json({
       items,
