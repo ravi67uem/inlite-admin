@@ -2,6 +2,22 @@ import type { CollectionConfig } from 'payload'
 
 export const Clients: CollectionConfig = {
   slug: 'clients',
+  hooks: {
+    afterDelete: [
+      async ({ doc, req }) => {
+        await req.payload.delete({
+          collection: 'content-items',
+          where: {
+            client: {
+              equals: doc.id,
+            },
+          },
+          overrideAccess: true,
+          req,
+        })
+      },
+    ],
+  },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'industry', 'clientCode', 'contactPerson', 'active'],
