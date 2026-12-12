@@ -83,7 +83,7 @@ export async function GET() {
         customId: doc.customId || '—',
         clientId,
         clientName,
-        format: doc.format || 'reel_video',
+        format: doc.format || 'instagram_reel',
         rawDate,
         postingDate: postingDateStr,
         headline: doc.headline || 'Untitled',

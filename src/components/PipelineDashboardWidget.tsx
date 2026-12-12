@@ -53,7 +53,7 @@ export const PipelineDashboardWidget: React.FC = () => {
   const [editingItem, setEditingItem] = useState<ContentItemUI | null>(null)
   const [editFormData, setEditFormData] = useState({
     clientId: '',
-    format: 'reel_video',
+    format: 'instagram_reel',
     postingDate: '',
     ownerId: '',
     status: '3_in_edit',
@@ -829,14 +829,9 @@ export const PipelineDashboardWidget: React.FC = () => {
                     fontSize: '13px',
                   }}
                 >
-                  <option value="reel_video">Reel (Video)</option>
+                  <option value="instagram_reel">Instagram Reel</option>
                   <option value="carousel">Carousel (5 Slides)</option>
                   <option value="static_graphic">Static Graphic</option>
-                  <option value="ugc_reel">UGC Reel</option>
-                  <option value="ai_reel_ad">AI Reel (Meta Ad)</option>
-                  <option value="linkedin_post">LinkedIn Post</option>
-                  <option value="instagram_reel">Instagram Reel</option>
-                  <option value="offer_card">Offer / Promo Card</option>
                 </select>
               </div>
 

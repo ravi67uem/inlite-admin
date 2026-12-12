@@ -177,15 +177,7 @@ export interface Client {
 export interface ContentItem {
   id: string;
   client: string | Client;
-  format:
-    | 'reel_video'
-    | 'carousel'
-    | 'static_graphic'
-    | 'ugc_reel'
-    | 'ai_reel_ad'
-    | 'linkedin_post'
-    | 'instagram_reel'
-    | 'offer_card';
+  format: 'instagram_reel' | 'carousel' | 'static_graphic';
   postingDate?: string | null;
   status: '3_in_edit' | '5_client_approval' | '6_scheduled_live';
   primaryOwner?: (string | null) | User;

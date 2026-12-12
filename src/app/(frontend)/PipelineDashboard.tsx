@@ -34,13 +34,13 @@ const statusDisplayMap: Record<string, { label: string; bg: string; color: strin
 }
 
 const formatDisplayMap: Record<string, string> = {
-  reel_video: 'Reel (Video)',
+  instagram_reel: 'Instagram Reel',
   carousel: 'Carousel (5 Slides)',
   static_graphic: 'Static Graphic',
+  reel_video: 'Reel (Video)',
   ugc_reel: 'UGC Reel',
   ai_reel_ad: 'AI Reel (Meta Ad)',
   linkedin_post: 'LinkedIn Post',
-  instagram_reel: 'Instagram Reel',
   offer_card: 'Static Offer Card',
 }
 
@@ -59,7 +59,7 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
   const [editingItem, setEditingItem] = useState<ContentItemUI | null>(null)
   const [editFormData, setEditFormData] = useState({
     clientId: '',
-    format: 'reel_video',
+    format: 'instagram_reel',
     postingDate: '',
     ownerId: '',
     status: '3_in_edit',
@@ -558,14 +558,9 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
                     fontSize: '13px',
                   }}
                 >
-                  <option value="reel_video">Reel (Video)</option>
+                  <option value="instagram_reel">Instagram Reel</option>
                   <option value="carousel">Carousel (5 Slides)</option>
                   <option value="static_graphic">Static Graphic</option>
-                  <option value="ugc_reel">UGC Reel</option>
-                  <option value="ai_reel_ad">AI Reel (Meta Ad)</option>
-                  <option value="linkedin_post">LinkedIn Post</option>
-                  <option value="instagram_reel">Instagram Reel</option>
-                  <option value="offer_card">Offer / Promo Card</option>
                 </select>
               </div>
 

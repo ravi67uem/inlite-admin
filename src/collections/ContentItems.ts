@@ -29,14 +29,9 @@ export const ContentItems: CollectionConfig = {
       type: 'select',
       required: true,
       options: [
-        { label: 'Reel (Video)', value: 'reel_video' },
+        { label: 'Instagram Reel', value: 'instagram_reel' },
         { label: 'Carousel (5 Slides)', value: 'carousel' },
         { label: 'Static Graphic', value: 'static_graphic' },
-        { label: 'UGC Reel', value: 'ugc_reel' },
-        { label: 'AI Reel (Meta Ad)', value: 'ai_reel_ad' },
-        { label: 'LinkedIn Post', value: 'linkedin_post' },
-        { label: 'Instagram Reel', value: 'instagram_reel' },
-        { label: 'Offer / Promo Card', value: 'offer_card' },
       ],
     },
     {
