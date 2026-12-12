@@ -25,16 +25,10 @@ const statusDisplayMap: Record<string, { label: string; bg: string; color: strin
   '5_client_approval': { label: '2. Client Approval', bg: '#ffedd5', color: '#c2410c', className: 'st-approval' },
   '6_scheduled_live': { label: '3. Scheduled / Live', bg: '#dcfce7', color: '#15803d', className: 'st-live' },
 }
-
 const formatDisplayMap: Record<string, string> = {
-  reel_video: 'Reel (Video)',
-  carousel: 'Carousel (5 Slides)',
-  static_graphic: 'Static Graphic',
-  ugc_reel: 'UGC Reel',
-  ai_reel_ad: 'AI Reel (Meta Ad)',
-  linkedin_post: 'LinkedIn Post',
-  instagram_reel: 'Instagram Reel',
-  offer_card: 'Static Offer Card',
+instagram_reel: 'Instagram Reel',
+carousel: 'Carousel (5 Slides)',
+static_graphic: 'Static Graphic',
 }
 
 export const PipelineDashboardWidget: React.FC = () => {
