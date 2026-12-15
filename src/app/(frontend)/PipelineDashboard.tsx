@@ -37,11 +37,6 @@ const formatDisplayMap: Record<string, string> = {
   instagram_reel: 'Instagram Reel',
   carousel: 'Carousel (5 Slides)',
   static_graphic: 'Static Graphic',
-  reel_video: 'Reel (Video)',
-  ugc_reel: 'UGC Reel',
-  ai_reel_ad: 'AI Reel (Meta Ad)',
-  linkedin_post: 'LinkedIn Post',
-  offer_card: 'Static Offer Card',
 }
 
 export default function PipelineDashboard({ initialItems, clientOptions, ownerOptions }: Props) {
