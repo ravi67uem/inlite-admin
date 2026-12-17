@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import {
+  extractPayloadErrorMessage,
+  getErrorStatusCode,
+  normalizeContentFormat,
+  normalizePipelineStatus,
+} from '@/lib/contentFormats'
 
 export async function POST(req: Request) {
   try {
     const { id } = await req.json()
 
-    if (!id) {
+    if (typeof id !== 'string' || !id.trim()) {
       return NextResponse.json({ error: 'Missing item id' }, { status: 400 })
     }
 
@@ -25,21 +31,24 @@ export async function POST(req: Request) {
     const duplicated = await payload.create({
       collection: 'content-items',
       data: {
-        client: typeof original.client === 'object' ? (original.client as any).id : original.client,
-        format: original.format,
+        client: typeof original.client === 'object' ? (original.client as { id: string }).id : original.client,
+        format: normalizeContentFormat(original.format) ?? 'instagram_reel',
         postingDate: original.postingDate,
-        status: original.status || '3_in_edit',
+        status: normalizePipelineStatus(original.status) ?? '3_in_edit',
         primaryOwner: original.primaryOwner
           ? typeof original.primaryOwner === 'object'
-            ? (original.primaryOwner as any).id
+            ? (original.primaryOwner as { id: string }).id
             : original.primaryOwner
           : undefined,
       },
     })
 
     return NextResponse.json({ success: true, item: duplicated })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Failed to duplicate item:', error)
-    return NextResponse.json({ error: error.message || 'Failed to duplicate' }, { status: 500 })
+    return NextResponse.json(
+      { error: extractPayloadErrorMessage(error, 'Failed to duplicate') },
+      { status: getErrorStatusCode(error, 500) },
+    )
   }
 }

@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Link from 'next/link'
+import { persistPipelineStatus } from '@/lib/pipelineClient'
 
 export type ContentItemUI = {
   id: string
@@ -49,6 +50,7 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
   const [customEndDate, setCustomEndDate] = useState('')
   const [search, setSearch] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Edit modal
   const [editingItem, setEditingItem] = useState<ContentItemUI | null>(null)
@@ -65,28 +67,29 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
 
   const showToast = (msg: string) => {
     setToastMessage(msg)
-    setTimeout(() => setToastMessage(null), 3500)
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current)
+    }
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3500)
   }
 
   const handleStatusChange = async (itemId: string, newStatus: string) => {
+    const previousStatus = items.find((item) => item.id === itemId)?.status
+
     setItems((prev) =>
       prev.map((item) => (item.id === itemId ? { ...item, status: newStatus } : item))
     )
 
-    try {
-      const res = await fetch('/api/pipeline/update-status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: itemId, status: newStatus }),
-      })
-
-      if (res.ok) {
-        showToast(`✅ Status updated to: ${statusDisplayMap[newStatus]?.label || newStatus}`)
-      } else {
-        showToast('⚠️ Could not persist to MongoDB.')
+    const result = await persistPipelineStatus(itemId, newStatus)
+    if (result.ok) {
+      showToast(`✅ Status updated to: ${statusDisplayMap[newStatus]?.label || newStatus}`)
+    } else {
+      if (previousStatus !== undefined) {
+        setItems((prev) =>
+          prev.map((item) => (item.id === itemId ? { ...item, status: previousStatus } : item))
+        )
       }
-    } catch {
-      showToast('⚠️ Update failed.')
+      showToast(result.error)
     }
   }
 
@@ -652,7 +655,14 @@ export default function PipelineDashboard({ initialItems, clientOptions, ownerOp
         </div>
       )}
 
-      {toastMessage && <div className="toast">{toastMessage}</div>}
+      {toastMessage && (
+        <div
+          className="toast"
+          style={{ background: toastMessage.startsWith('⚠️') ? '#dc2626' : '#10b981' }}
+        >
+          {toastMessage}
+        </div>
+      )}
     </div>
   )
 }

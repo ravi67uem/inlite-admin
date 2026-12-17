@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { normalizeContentFormat, normalizePipelineStatus } from '@/lib/contentFormats'
 
 export const dynamic = 'force-dynamic'
 
@@ -83,13 +84,13 @@ export async function GET() {
         customId: doc.customId || '—',
         clientId,
         clientName,
-        format: doc.format || 'instagram_reel',
+        format: normalizeContentFormat(doc.format) ?? 'instagram_reel',
         rawDate,
         postingDate: postingDateStr,
         headline: doc.headline || 'Untitled',
         ownerId,
         ownerName,
-        status: doc.status || '3_in_edit',
+        status: normalizePipelineStatus(doc.status) ?? '3_in_edit',
         driveAssetLink: doc.driveAssetLink || doc.fileName || '',
       }
     }).filter((item: any) => item !== null)

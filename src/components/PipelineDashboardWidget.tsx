@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { persistPipelineStatus } from '@/lib/pipelineClient'
 
 export type ContentItemUI = {
   id: string
@@ -48,6 +49,7 @@ export const PipelineDashboardWidget: React.FC = () => {
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Edit Modal State
   const [editingItem, setEditingItem] = useState<ContentItemUI | null>(null)
@@ -64,7 +66,10 @@ export const PipelineDashboardWidget: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMessage(msg)
-    setTimeout(() => setToastMessage(null), 3500)
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current)
+    }
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3500)
   }
 
   const fetchData = async () => {
@@ -90,24 +95,22 @@ export const PipelineDashboardWidget: React.FC = () => {
 
   // Quick inline status change
   const handleStatusChange = async (itemId: string, newStatus: string) => {
+    const previousStatus = items.find((item) => item.id === itemId)?.status
+
     setItems((prev) =>
       prev.map((item) => (item.id === itemId ? { ...item, status: newStatus } : item))
     )
 
-    try {
-      const res = await fetch('/api/pipeline/update-status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: itemId, status: newStatus }),
-      })
-
-      if (res.ok) {
-        showToast(`✅ Status updated to: ${statusDisplayMap[newStatus]?.label || newStatus}`)
-      } else {
-        showToast('⚠️ Could not persist status to MongoDB.')
+    const result = await persistPipelineStatus(itemId, newStatus)
+    if (result.ok) {
+      showToast(`✅ Status updated to: ${statusDisplayMap[newStatus]?.label || newStatus}`)
+    } else {
+      if (previousStatus !== undefined) {
+        setItems((prev) =>
+          prev.map((item) => (item.id === itemId ? { ...item, status: previousStatus } : item))
+        )
       }
-    } catch {
-      showToast('⚠️ Error updating status.')
+      showToast(result.error)
     }
   }
 
@@ -949,7 +952,7 @@ export const PipelineDashboardWidget: React.FC = () => {
             position: 'fixed',
             bottom: '24px',
             right: '24px',
-            background: '#10b981',
+            background: toastMessage.startsWith('⚠️') ? '#dc2626' : '#10b981',
             color: '#fff',
             padding: '12px 20px',
             borderRadius: '8px',
